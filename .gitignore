@@ -1,0 +1,19 @@
+# STM32CubeIDE 編譯結果
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+
+# 備份檔
+*.bak*
+
+# Python / 資料集
+__pycache__/
+esc_cache/
+ESC-50-master/
+*.zip
