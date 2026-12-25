@@ -1,0 +1,28 @@
+測試集（fold [5]）826 段
+float 準確率：90.9%
+int8  準確率：90.7%（量化損失 0.2%）
+模型大小：41.7 KB
+
+各類別（int8）：
+  background   召回率  96.7%　精確率  91.2%
+  glass_break  召回率  85.2%　精確率  74.2%
+  crying_baby  召回率  56.1%　精確率  92.8%
+  door_knock   召回率  95.9%　精確率  90.9%
+
+混淆矩陣（列 = 真實，欄 = 預測）：
+              backgrou  glass_br  crying_b  door_kno
+  background       592         8         5         7
+  glass_brea         4        23         0         0
+  crying_bab        50         0        64         0
+  door_knock         3         0         0        70
+
+實機測試（板子錄音，未參與訓練）263 段：int8 準確率 88.6%
+  background   151/169 正確
+  glass_break  30/35 正確
+  crying_baby  17/23 正確
+  door_knock   35/36 正確
+
+模擬遠距離測試（ESC-50 測試 fold 事件 + 測試用板子背景；只看事件召回率，判成背景 = 漏掉）：
+  近（底噪 6~10 倍）   整體  66.8%  |  glass_break 17/27  crying_baby 64/114  door_knock 62/73  |  判成背景 66
+  中（3~6 倍）       整體  63.1%  |  glass_break 18/27  crying_baby 57/114  door_knock 60/73  |  判成背景 73
+  遠（2~3 倍）       整體  57.9%  |  glass_break 11/27  crying_baby 55/114  door_knock 58/73  |  判成背景 80
