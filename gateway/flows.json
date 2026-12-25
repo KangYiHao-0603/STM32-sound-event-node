@@ -1,0 +1,426 @@
+[
+    {
+        "id": "tab_sound",
+        "type": "tab",
+        "label": "聲音事件儀表板",
+        "disabled": false,
+        "info": "STM32 聲音事件節點：事件紀錄、上線狀態、遠端開關燈"
+    },
+    {
+        "id": "mqtt_broker_1",
+        "type": "mqtt-broker",
+        "name": "Mosquitto（本機）",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_base_1",
+        "type": "ui-base",
+        "name": "聲音事件節點",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "showPageTitle": true,
+        "navigationStyle": "default",
+        "titleBarStyle": "default"
+    },
+    {
+        "id": "ui_theme_1",
+        "type": "ui-theme",
+        "name": "預設主題",
+        "colors": {
+            "surface": "#18181b",
+            "primary": "#b42318",
+            "bgPage": "#f4f4f5",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d4d4d8"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "ui_page_1",
+        "type": "ui-page",
+        "name": "聲音事件",
+        "ui": "ui_base_1",
+        "path": "/sound",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "ui_theme_1",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "ui_grp_status",
+        "type": "ui-group",
+        "name": "板子狀態",
+        "page": "ui_page_1",
+        "width": "4",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ui_grp_light",
+        "type": "ui-group",
+        "name": "遠端開關燈",
+        "page": "ui_page_1",
+        "width": "4",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ui_grp_events",
+        "type": "ui-group",
+        "name": "事件紀錄（最近 20 筆）",
+        "page": "ui_page_1",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "in_status",
+        "type": "mqtt in",
+        "z": "tab_sound",
+        "name": "iot/sound/status",
+        "topic": "iot/sound/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 80,
+        "wires": [
+            [
+                "fn_status",
+                "trg_offline"
+            ]
+        ]
+    },
+    {
+        "id": "fn_status",
+        "type": "function",
+        "z": "tab_sound",
+        "name": "上線狀態文字",
+        "func": "const t = new Date().toLocaleTimeString('zh-TW', {hour12: false});\nmsg.payload = (msg.payload === 'online' ? '剛上線' : '在線') + '（最後訊息 ' + t + '）';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 60,
+        "wires": [
+            [
+                "txt_status"
+            ]
+        ]
+    },
+    {
+        "id": "trg_offline",
+        "type": "trigger",
+        "z": "tab_sound",
+        "name": "25 秒沒訊息 → 離線",
+        "op1": "",
+        "op2": "離線（超過 25 秒沒有心跳）",
+        "op1type": "nul",
+        "op2type": "str",
+        "duration": "25",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "topic",
+        "outputs": 1,
+        "x": 400,
+        "y": 110,
+        "wires": [
+            [
+                "txt_status"
+            ]
+        ]
+    },
+    {
+        "id": "txt_status",
+        "type": "ui-text",
+        "z": "tab_sound",
+        "group": "ui_grp_status",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "STM32",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#18181b",
+        "wrapText": false,
+        "className": "",
+        "x": 630,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "sw_light",
+        "type": "ui-switch",
+        "z": "tab_sound",
+        "name": "燈開關",
+        "label": "燈（D5）",
+        "group": "ui_grp_light",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": true,
+        "topic": "home/light/set",
+        "topicType": "str",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "on",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "off",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 390,
+        "y": 200,
+        "wires": [
+            [
+                "out_light"
+            ]
+        ]
+    },
+    {
+        "id": "out_light",
+        "type": "mqtt out",
+        "z": "tab_sound",
+        "name": "home/light/set",
+        "topic": "home/light/set",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_1",
+        "x": 620,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "in_light_state",
+        "type": "mqtt in",
+        "z": "tab_sound",
+        "name": "home/light/state",
+        "topic": "home/light/state",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 200,
+        "wires": [
+            [
+                "sw_light",
+                "txt_light"
+            ]
+        ]
+    },
+    {
+        "id": "txt_light",
+        "type": "ui-text",
+        "z": "tab_sound",
+        "group": "ui_grp_light",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "板子回報的燈號",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#18181b",
+        "wrapText": false,
+        "className": "",
+        "x": 400,
+        "y": 250,
+        "wires": []
+    },
+    {
+        "id": "in_event",
+        "type": "mqtt in",
+        "z": "tab_sound",
+        "name": "iot/sound/event",
+        "topic": "iot/sound/event",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker_1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 340,
+        "wires": [
+            [
+                "fn_event"
+            ]
+        ]
+    },
+    {
+        "id": "fn_event",
+        "type": "function",
+        "z": "tab_sound",
+        "name": "整理事件、保留 20 筆",
+        "func": "const names = { glass_break: '玻璃破裂', crying_baby: '嬰兒哭聲', door_knock: '敲門' };\nconst e = msg.payload || {};\nconst row = {\n    時間: new Date().toLocaleTimeString('zh-TW', {hour12: false}),\n    事件: names[e.event] || e.event,\n    機率: (e.score != null ? e.score + '%' : ''),\n    板子時間_ms: e.ms\n};\nlet list = context.get('list') || [];\nlist.unshift(row);\nlist = list.slice(0, 20);\ncontext.set('list', list);\nreturn [{ payload: list }, { payload: row.時間 + '　' + row.事件 + '（' + row.機率 + '）' }];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 340,
+        "wires": [
+            [
+                "tbl_events"
+            ],
+            [
+                "txt_last"
+            ]
+        ]
+    },
+    {
+        "id": "txt_last",
+        "type": "ui-text",
+        "z": "tab_sound",
+        "group": "ui_grp_status",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "最新事件",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#b42318",
+        "wrapText": false,
+        "className": "",
+        "x": 640,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "tbl_events",
+        "type": "ui-table",
+        "z": "tab_sound",
+        "group": "ui_grp_events",
+        "name": "事件表",
+        "label": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": false,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "x": 640,
+        "y": 330,
+        "wires": [
+            []
+        ]
+    }
+]
